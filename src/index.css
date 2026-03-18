@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #EEEDFE;
+  --color-brand-100: #CECBF6;
+  --color-brand-500: #534AB7;
+  --color-brand-700: #3C3489;
+  --color-brand-900: #26215C;
+
+  --color-personA-light: #E1F5EE;
+  --color-personA-main: #1D9E75;
+  --color-personA-dark: #085041;
+
+  --color-personB-light: #FAECE7;
+  --color-personB-main: #D85A30;
+  --color-personB-dark: #712B13;
+
+  --font-sans: "DM Sans", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: theme(--color-gray-50);
+}
