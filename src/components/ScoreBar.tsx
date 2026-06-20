@@ -21,7 +21,7 @@ export default function ScoreBar({ label, value, color }: ScoreBarProps) {
       </span>
       <div className="flex-1 h-3 bg-gray-200 rounded-full overflow-hidden">
         <div
-          className="h-full rounded-full transition-all duration-800 ease-out"
+          className="h-full rounded-full transition-all duration-700 ease-out"
           style={{ width: `${width}%`, backgroundColor: color }}
         />
       </div>

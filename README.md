@@ -1,73 +1,105 @@
-# React + TypeScript + Vite
+# Médiateur IA — Analyseur de conflits
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application web qui analyse **objectivement** un conflit entre deux personnes à
+l'aide de l'IA Claude (API Anthropic). Chaque partie raconte sa version des
+faits, et l'IA joue le rôle d'un médiateur neutre : elle évalue la cohérence
+logique, la responsabilité, les biais cognitifs et l'équité de chacun, puis rend
+un verdict argumenté accompagné de conseils concrets.
 
-Currently, two official plugins are available:
+> ⚠️ Outil d'aide à la réflexion, pas un jugement définitif. Les verdicts sont
+> générés par un modèle de langage et doivent être pris avec recul.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fonctionnement
 
-## React Compiler
+Le parcours se déroule en étapes successives :
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. **Intro** — saisie des noms des deux personnes (A et B).
+2. **Déclarations** — chacune décrit le conflit de son point de vue.
+3. **Questions** — réponses de clarification (optionnel, peut être passé).
+4. **Analyse** — envoi à l'API Anthropic.
+5. **Résultats** — affichage du verdict.
 
-## Expanding the ESLint configuration
+L'IA renvoie une analyse structurée (JSON) comprenant, pour chaque personne :
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- les **affirmations**, suppositions implicites, ton émotionnel, incohérences et
+  biais cognitifs ;
+- des **scores de 0 à 10** sur 5 critères (objectivité, cohérence, maîtrise
+  émotionnelle, responsabilité, équité) ;
+- **3 forces et 3 faiblesses** ;
+- un **verdict tranché** avec explication ;
+- **2 conseils concrets**.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Stack technique
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- [Vite 7](https://vite.dev/) (dev server & build)
+- [Tailwind CSS 4](https://tailwindcss.com/)
+- [API Anthropic](https://docs.anthropic.com/) (modèle Claude Sonnet)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Démarrage
+
+### Prérequis
+
+- Node.js 20+
+- Une clé API Anthropic ([console.anthropic.com](https://console.anthropic.com/))
+
+### Installation
+
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Configuration
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Copiez le fichier d'exemple et renseignez votre clé API :
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+cp .env.example .env
 ```
+
+```env
+VITE_ANTHROPIC_API_KEY=sk-ant-...
+```
+
+### Lancer en développement
+
+```bash
+npm run dev
+```
+
+L'application est disponible sur `http://localhost:5173`.
+
+## Scripts
+
+| Script            | Description                                  |
+| ----------------- | -------------------------------------------- |
+| `npm run dev`     | Serveur de développement avec HMR            |
+| `npm run build`   | Vérification TypeScript + build de production |
+| `npm run preview` | Prévisualise le build de production           |
+| `npm run lint`    | Analyse ESLint                               |
+
+## Structure
+
+```
+src/
+├── components/      # Composants d'interface (une étape ou un bloc de résultat par fichier)
+├── hooks/
+│   └── useAnalysis.ts   # Orchestration de l'appel et des états (loading/error/result)
+├── lib/
+│   ├── api.ts       # Appel à l'API Anthropic + parsing/validation de la réponse
+│   ├── prompt.ts    # Prompt système et construction du message utilisateur
+│   └── types.ts     # Types TypeScript du domaine
+├── App.tsx          # Machine à états du parcours (intro → résultats)
+└── main.tsx         # Point d'entrée
+```
+
+## ⚠️ Sécurité — clé API côté navigateur
+
+En l'état, l'appel à l'API Anthropic est effectué **directement depuis le
+navigateur** (en-tête `anthropic-dangerous-direct-browser-access`). La clé API
+est donc incluse dans le bundle et **exposée à tout utilisateur** de
+l'application.
+
+C'est acceptable pour un prototype ou un usage local, mais **à proscrire en
+production**. Avant tout déploiement public, il faut router les appels via un
+backend (proxy serverless ou serveur dédié) qui conserve la clé côté serveur.
